@@ -12,13 +12,14 @@ using System.Windows.Forms.DataVisualization.Charting;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 using System.Xml.Linq;
+using static Mysqlx.Datatypes.Scalar.Types;
+using System.Windows.Forms.VisualStyles;
 
 namespace WindowsFormsApp1
 {
     public partial class Admin : Form
     {
         private string loggedInUser;
-        private object textBox2;
 
         public Admin(string username)
         {
@@ -31,6 +32,11 @@ namespace WindowsFormsApp1
         {
             chart1.Visible = false;
             dataGridView1.Visible = true;
+            button2.Visible = false;
+            button10.Visible = false;
+            button8.Visible = false;
+            button11.Visible = false;
+
         }
 
         private void LoadStudentData()
@@ -93,6 +99,11 @@ namespace WindowsFormsApp1
             LoadStudentData();
             dataGridView1.Visible = true;
             chart1.Visible = false;
+            button2.Visible = true;
+            button10.Visible = false;
+            button8.Visible = true;
+            button11.Visible = false;
+
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -105,6 +116,10 @@ namespace WindowsFormsApp1
             LoadTeacherData();
             dataGridView1.Visible = true;
             chart1.Visible = false;
+            button2.Visible = false;
+            button10.Visible = true;
+            button8.Visible = false;
+            button11.Visible = true;
         }
 
         private void panel2_Paint(object sender, PaintEventArgs e)
@@ -152,6 +167,119 @@ namespace WindowsFormsApp1
         {
             Adding addForm = new Adding();
             addForm.ShowDialog();
+            LoadStudentData();
+        }
+
+        private void button10_Click(object sender, EventArgs e)
+        {
+            AddingTeach addForm = new AddingTeach();
+            addForm.ShowDialog();
+            LoadTeacherData();
+        }
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            
+        }
+
+        private void button8_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
+                
+                string columnName = "student_id";
+
+                
+                int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells[columnName].Value);
+
+                // Confirm deletion
+                DialogResult result = MessageBox.Show("Are you sure you want to delete this record?", "Confirm Delete", MessageBoxButtons.YesNo);
+                if (result == DialogResult.Yes)
+                {
+                    string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+                    string tableName = "student"; 
+
+                    string deleteQuery = $"DELETE FROM {tableName} WHERE {columnName} = @Id";
+
+                    try
+                    {
+                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        {
+                            conn.Open();
+                            using (SqlCommand cmd = new SqlCommand(deleteQuery, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Id", selectedId);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        MessageBox.Show("Record deleted successfully!");
+                        LoadStudentData(); 
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error deleting record: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Please select a row to delete.");
+            }
+        }
+
+        private void button11_Click(object sender, EventArgs e)
+        {
+            string teacher_id = "teacher_id";
+            int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells[teacher_id].Value);
+
+            DialogResult confirm = MessageBox.Show("Are you sure you want to delete this teacher?",
+                                                   "Confirm Delete", MessageBoxButtons.YesNo);
+            if (confirm != DialogResult.Yes)
+                return;
+
+            string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+            string query = "DELETE FROM Teacher WHERE teacher_id = @Id";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", selectedId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                MessageBox.Show("Teacher deleted successfully.");
+                LoadTeacherData(); // Make sure this function exists
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message);
+            }
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button9_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a student to update.");
+                return;
+            }
+            button1.Visible = false;
+            int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["student_id"].Value);
+            Adding editForm = new Adding(selectedId);
+            editForm.ShowDialog();
+
+
+            // Refresh table after 
             LoadStudentData();
         }
     }

@@ -108,6 +108,12 @@
     <Compile Include="Adding.Designer.cs">
       <DependentUpon>Adding.cs</DependentUpon>
     </Compile>
+    <Compile Include="AddingTeach.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AddingTeach.Designer.cs">
+      <DependentUpon>AddingTeach.cs</DependentUpon>
+    </Compile>
     <Compile Include="Admin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -136,6 +142,9 @@
     </Compile>
     <EmbeddedResource Include="Adding.resx">
       <DependentUpon>Adding.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AddingTeach.resx">
+      <DependentUpon>AddingTeach.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Admin.resx">
       <DependentUpon>Admin.cs</DependentUpon>
@@ -171,6 +180,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

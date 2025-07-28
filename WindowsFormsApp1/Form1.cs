@@ -20,6 +20,7 @@ namespace WindowsFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
+
             string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
             string username = textBox1.Text.Trim();
             string password = textBox2.Text.Trim();
@@ -55,7 +56,9 @@ namespace WindowsFormsApp1
                                     MessageBox.Show("Welcome, " + dbUsername + "! (Admin)");
                                     Admin dashboard = new Admin(dbUsername);  
                                     dashboard.Show();
+
                                     this.Hide();
+
                                 }
                                 else if (role == 2)
                                 {
@@ -84,6 +87,7 @@ namespace WindowsFormsApp1
             {
                 MessageBox.Show("Error: " + ex.Message);
             }
+
         }
     }
 }
