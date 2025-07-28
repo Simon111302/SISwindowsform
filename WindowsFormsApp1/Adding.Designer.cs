@@ -222,7 +222,7 @@
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(318, 404);
+            this.button2.Location = new System.Drawing.Point(317, 434);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(104, 42);
             this.button2.TabIndex = 25;

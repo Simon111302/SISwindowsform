@@ -22,10 +22,7 @@ namespace WindowsFormsApp1
         {
             InitializeComponent();
             button2.Visible = false;
-            isUpdateMode = false;
-
-
-
+            this.isUpdateMode = true;
         }
 
         public Adding(int id)
@@ -33,15 +30,49 @@ namespace WindowsFormsApp1
             InitializeComponent();
             studentId = id;
             isUpdateMode = true;
+            editingStudentId = id;
+        }
+        public Adding(Dictionary<string, object> studentData)
+        {
+            InitializeComponent();
+            isUpdateMode = true;
+
+            // Fill the fields with data
+            textBox2.Text = studentData["first_name"].ToString();
+            textBox5.Text = studentData["last_name"].ToString();
+            textBox3.Text = studentData["email"].ToString();
+            textBox1.Text = studentData["phone"].ToString();
+            textBox4.Text = studentData["address"].ToString();
+            textBox6.Text = studentData["status"].ToString();
+
+            string gender = studentData["gender"].ToString();
+            if (gender == "M") MALE.Checked = true;
+            else if (gender == "F") FEMALE.Checked = true;
+
+            dateTimePicker1.Value = Convert.ToDateTime(studentData["birthday"]);
+            dateTimePicker2.Value = Convert.ToDateTime(studentData["enrollment_date"]);
+
+            studentId = Convert.ToInt32(studentData["student_id"]);  // set for updating
+            editingStudentId = studentId;
+
+            button1.Visible = false;  // hide Add
+            button2.Visible = true;   // show Update
         }
         private void AddingStudent_Load(object sender, EventArgs e)
         {
             if (isUpdateMode)
             {
-                LoadStudentData();
+                LoadStudentData();              // load existing student info
+                button1.Visible = false;        // hide "Add" button
+                button2.Visible = true;         // show "Update" button
                 button2.Text = "Update Student";
             }
-            
+            else
+            {
+                button1.Visible = true;         // show Add
+                button2.Visible = false;
+
+            }
         }
         private void LoadStudentData()
         {
@@ -79,7 +110,6 @@ namespace WindowsFormsApp1
         {
 
             string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
-
             string firstName = textBox2.Text.Trim();
             string lastName = textBox5.Text.Trim();
             string gender = MALE.Checked ? "M" : (FEMALE.Checked ? "F" : "");
@@ -165,7 +195,7 @@ namespace WindowsFormsApp1
             string phone = textBox1.Text.Trim();
             string status = textBox6.Text.Trim();
             string address = textBox4.Text.Trim();
-            DateTime birthday = dateTimePicker1.Value;
+            DateTime dateOfBirth = dateTimePicker1.Value;
             DateTime enrollmentDate = dateTimePicker2.Value;
 
             if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
@@ -178,26 +208,24 @@ namespace WindowsFormsApp1
 
             if (editingStudentId != -1)
             {
-                // UPDATE existing student
                 query = @"
-            UPDATE Student
-            SET first_name = @FirstName,
-                last_name = @LastName,
-                gender = @Gender,
-                email = @Email,
-                phone = @Phone,
-                status = @Status,
-                address = @Address,
-                birthday = @Birthday,
-                enrollment_date = @EnrollmentDate
-            WHERE student_id = @Id";
+        UPDATE Student
+        SET first_name = @FirstName,
+            last_name = @LastName,
+            gender = @Gender,
+            email = @Email,
+            phone = @Phone,
+            status = @Status,
+            address = @Address,
+            date_of_birth = @DateOfBirth,
+            enrollment_date = @EnrollmentDate
+        WHERE student_id = @Id";
             }
             else
             {
-                // INSERT new student (optional fallback)
                 query = @"
-            INSERT INTO Student (first_name, last_name, gender, email, phone, status, address, birthday, enrollment_date)
-            VALUES (@FirstName, @LastName, @Gender, @Email, @Phone, @Status, @Address, @Birthday, @EnrollmentDate)";
+        INSERT INTO Student (first_name, last_name, gender, email, phone, status, address, date_of_birth, enrollment_date)
+        VALUES (@FirstName, @LastName, @Gender, @Email, @Phone, @Status, @Address, @DateOfBirth, @EnrollmentDate)";
             }
 
             try
@@ -214,7 +242,7 @@ namespace WindowsFormsApp1
                         cmd.Parameters.AddWithValue("@Phone", phone);
                         cmd.Parameters.AddWithValue("@Status", status);
                         cmd.Parameters.AddWithValue("@Address", address);
-                        cmd.Parameters.AddWithValue("@Birthday", birthday);
+                        cmd.Parameters.AddWithValue("@DateOfBirth", dateOfBirth);
                         cmd.Parameters.AddWithValue("@EnrollmentDate", enrollmentDate);
 
                         if (editingStudentId != -1)

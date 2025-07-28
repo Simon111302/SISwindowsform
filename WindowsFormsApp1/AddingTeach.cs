@@ -16,6 +16,10 @@ namespace WindowsFormsApp1
     {
         public AddingTeach()
         {
+        }
+
+        public AddingTeach(Dictionary<string, object> teacherData)
+        {
             InitializeComponent();
 
         }

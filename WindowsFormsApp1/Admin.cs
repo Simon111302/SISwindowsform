@@ -12,7 +12,6 @@ using System.Windows.Forms.DataVisualization.Charting;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 using System.Xml.Linq;
-using static Mysqlx.Datatypes.Scalar.Types;
 using System.Windows.Forms.VisualStyles;
 
 namespace WindowsFormsApp1
@@ -36,6 +35,7 @@ namespace WindowsFormsApp1
             button10.Visible = false;
             button8.Visible = false;
             button11.Visible = false;
+            button9.Visible = false;
 
         }
 
@@ -51,6 +51,7 @@ namespace WindowsFormsApp1
                     conn.Open();
                     using (SqlDataAdapter adapter = new SqlDataAdapter(query, conn))
                     {
+
                         DataTable dt = new DataTable();
                         adapter.Fill(dt);
                         dataGridView1.DataSource = dt;
@@ -75,6 +76,7 @@ namespace WindowsFormsApp1
                     conn.Open();
                     using (SqlDataAdapter adapter = new SqlDataAdapter(query, conn))
                     {
+                        button1.Visible = false;
                         DataTable dt = new DataTable();
                         adapter.Fill(dt);
                         dataGridView1.DataSource = dt;
@@ -103,6 +105,7 @@ namespace WindowsFormsApp1
             button10.Visible = false;
             button8.Visible = true;
             button11.Visible = false;
+            button9.Visible = true;
 
         }
 
@@ -120,6 +123,7 @@ namespace WindowsFormsApp1
             button10.Visible = true;
             button8.Visible = false;
             button11.Visible = true;
+            button9.Visible = false;
         }
 
         private void panel2_Paint(object sender, PaintEventArgs e)
@@ -178,17 +182,17 @@ namespace WindowsFormsApp1
         }
         private void Form1_Load(object sender, EventArgs e)
         {
-            
+
         }
 
         private void button8_Click(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count > 0)
             {
-                
+
                 string columnName = "student_id";
 
-                
+
                 int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells[columnName].Value);
 
                 // Confirm deletion
@@ -196,7 +200,7 @@ namespace WindowsFormsApp1
                 if (result == DialogResult.Yes)
                 {
                     string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
-                    string tableName = "student"; 
+                    string tableName = "student";
 
                     string deleteQuery = $"DELETE FROM {tableName} WHERE {columnName} = @Id";
 
@@ -213,7 +217,7 @@ namespace WindowsFormsApp1
                         }
 
                         MessageBox.Show("Record deleted successfully!");
-                        LoadStudentData(); 
+                        LoadStudentData();
                     }
                     catch (Exception ex)
                     {
@@ -268,19 +272,70 @@ namespace WindowsFormsApp1
 
         private void button9_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count == 0)
+            if (dataGridView1.SelectedRows.Count > 0)
             {
-                MessageBox.Show("Please select a student to update.");
-                return;
+                if (dataGridView1.SelectedRows.Count > 0)
+                {
+                    // Get the selected student's ID
+                    int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["student_id"].Value);
+
+                    // Fetch student data from the database
+                    string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+                    string query = "SELECT student_id, first_name, last_name, email, phone, address, gender, status, date_of_birth, enrollment_date FROM student WHERE student_id = @Id";
+
+                    Dictionary<string, object> studentData = new Dictionary<string, object>();
+
+                    try
+                    {
+                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        {
+                            conn.Open();
+                            using (SqlCommand cmd = new SqlCommand(query, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Id", selectedId);
+                                using (SqlDataReader reader = cmd.ExecuteReader())
+                                {
+                                    if (reader.Read())
+                                    {
+                                        studentData["student_id"] = reader["student_id"];
+                                        studentData["first_name"] = reader["first_name"];
+                                        studentData["last_name"] = reader["last_name"];
+                                        studentData["email"] = reader["email"];
+                                        studentData["phone"] = reader["phone"];
+                                        studentData["address"] = reader["address"];
+                                        studentData["gender"] = reader["gender"];
+                                        studentData["status"] = reader["status"];
+                                        studentData["birthday"] = reader["date_of_birth"]; // <-- key matches Adding.cs
+                                        studentData["enrollment_date"] = reader["enrollment_date"];
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show("Student not found.");
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Open the Adding form in update mode
+                        Adding updateForm = new Adding(studentData);
+                        updateForm.ShowDialog();
+
+                        // Refresh the student list
+                        LoadStudentData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error loading student data: " + ex.Message);
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Please select a student to update.");
+                }
             }
-            button1.Visible = false;
-            int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["student_id"].Value);
-            Adding editForm = new Adding(selectedId);
-            editForm.ShowDialog();
-
-
-            // Refresh table after 
-            LoadStudentData();
         }
+      
     }
 }
+
