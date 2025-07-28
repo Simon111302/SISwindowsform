@@ -20,7 +20,7 @@ namespace WindowsFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string connectionString = "Server=LAB4-PC43\\LAB2PC45;Database=master;Integrated Security=True;";
+            string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
             string username = textBox1.Text.Trim();
             string password = textBox2.Text.Trim();
 

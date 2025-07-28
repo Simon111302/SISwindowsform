@@ -9,12 +9,17 @@ using System.Threading.Tasks;
 using System.Data.SqlClient;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
+using System.Xml.Linq;
 
 namespace WindowsFormsApp1
 {
     public partial class Admin : Form
     {
         private string loggedInUser;
+        private object textBox2;
+
         public Admin(string username)
         {
             InitializeComponent();
@@ -24,12 +29,14 @@ namespace WindowsFormsApp1
 
         private void Admin_Load(object sender, EventArgs e)
         {
+            chart1.Visible = false;
+            dataGridView1.Visible = true;
         }
 
         private void LoadStudentData()
         {
-            string connectionString = "Server=LAB4-PC43\\LAB2PC45;Database=master;Integrated Security=True;";
-            string query = "SELECT * FROM Student"; 
+            string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+            string query = "SELECT * FROM Student";
 
             try
             {
@@ -49,9 +56,10 @@ namespace WindowsFormsApp1
                 MessageBox.Show("Error loading student data: " + ex.Message);
             }
         }
+
         private void LoadTeacherData()
         {
-            string connectionString = "Server=LAB4-PC43\\LAB2PC45;Database=master;Integrated Security=True;";
+            string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
             string query = "SELECT * FROM Teacher";
 
             try
@@ -69,10 +77,82 @@ namespace WindowsFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading student data: " + ex.Message);
+                MessageBox.Show("Error loading teacher data: " + ex.Message);
             }
         }
 
-        private void LoadUserCountChart()
+        private void button1_Click(object sender, EventArgs e)
         {
-            string connectionString = "
+            Form1 loginForm = new Form1();
+            loginForm.Show();
+            this.Close();
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            LoadStudentData();
+            dataGridView1.Visible = true;
+            chart1.Visible = false;
+        }
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            LoadTeacherData();
+            dataGridView1.Visible = true;
+            chart1.Visible = false;
+        }
+
+        private void panel2_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void LoadUserCountChart1()
+        {
+            string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+            string query = "SELECT COUNT(*) AS UserCount, role_id FROM user_login GROUP BY role_id";
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        SqlDataReader reader = cmd.ExecuteReader();
+                        chart1.Series.Clear();
+                        chart1.Series.Add("User Count");
+                        chart1.Series["User Count"].ChartType = SeriesChartType.Column;
+                        while (reader.Read())
+                        {
+                            int userCount = reader.GetInt32(0);
+                            int roleId = reader.GetInt32(1);
+                            chart1.Series["User Count"].Points.AddXY(roleId, userCount);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading user count data: " + ex.Message);
+            }
+        }
+        private void DASHBOARD_Click(object sender, EventArgs e)
+        {
+            LoadUserCountChart1();
+            chart1.Visible = true;
+            dataGridView1.Visible = false;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            Adding addForm = new Adding();
+            addForm.ShowDialog();
+            LoadStudentData();
+        }
+    }
+}
