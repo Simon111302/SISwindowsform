@@ -36,6 +36,7 @@ namespace WindowsFormsApp1
             button8.Visible = false;
             button11.Visible = false;
             button9.Visible = false;
+            button12.Visible = false;
 
         }
 
@@ -106,7 +107,7 @@ namespace WindowsFormsApp1
             button8.Visible = true;
             button11.Visible = false;
             button9.Visible = true;
-
+            button12.Visible = false;
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -124,6 +125,7 @@ namespace WindowsFormsApp1
             button8.Visible = false;
             button11.Visible = true;
             button9.Visible = false;
+            button12.Visible = true;
         }
 
         private void panel2_Paint(object sender, PaintEventArgs e)
@@ -165,6 +167,13 @@ namespace WindowsFormsApp1
             LoadUserCountChart1();
             chart1.Visible = true;
             dataGridView1.Visible = false;
+            button2.Visible = false;
+            button10.Visible = false;
+            button8.Visible = false;
+            button11.Visible = false;
+            button9.Visible = false;
+            button1.Visible = false;
+            button12.Visible = false;
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -257,7 +266,7 @@ namespace WindowsFormsApp1
                 }
 
                 MessageBox.Show("Teacher deleted successfully.");
-                LoadTeacherData(); // Make sure this function exists
+                LoadTeacherData(); 
             }
             catch (Exception ex)
             {
@@ -276,10 +285,8 @@ namespace WindowsFormsApp1
             {
                 if (dataGridView1.SelectedRows.Count > 0)
                 {
-                    // Get the selected student's ID
                     int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["student_id"].Value);
 
-                    // Fetch student data from the database
                     string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
                     string query = "SELECT student_id, first_name, last_name, email, phone, address, gender, status, date_of_birth, enrollment_date FROM student WHERE student_id = @Id";
 
@@ -305,7 +312,7 @@ namespace WindowsFormsApp1
                                         studentData["address"] = reader["address"];
                                         studentData["gender"] = reader["gender"];
                                         studentData["status"] = reader["status"];
-                                        studentData["birthday"] = reader["date_of_birth"]; // <-- key matches Adding.cs
+                                        studentData["birthday"] = reader["date_of_birth"]; 
                                         studentData["enrollment_date"] = reader["enrollment_date"];
                                     }
                                     else
@@ -317,11 +324,9 @@ namespace WindowsFormsApp1
                             }
                         }
 
-                        // Open the Adding form in update mode
                         Adding updateForm = new Adding(studentData);
                         updateForm.ShowDialog();
 
-                        // Refresh the student list
                         LoadStudentData();
                     }
                     catch (Exception ex)
@@ -335,7 +340,65 @@ namespace WindowsFormsApp1
                 }
             }
         }
-      
+
+        private void button12_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
+                int selectedId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["teacher_id"].Value);
+
+                string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
+                string query = "SELECT teacher_id, first_name, last_name, email, phone, hire_date, department, specialization, status, role_id FROM Teacher WHERE teacher_id = @Id";
+
+                Dictionary<string, object> teacherData = new Dictionary<string, object>();
+
+                try
+                {
+                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    {
+                        conn.Open();
+                        using (SqlCommand cmd = new SqlCommand(query, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@Id", selectedId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    teacherData["teacher_id"] = reader["teacher_id"];
+                                    teacherData["first_name"] = reader["first_name"];
+                                    teacherData["last_name"] = reader["last_name"];
+                                    teacherData["email"] = reader["email"];
+                                    teacherData["phone"] = reader["phone"];
+                                    teacherData["hire_date"] = reader["hire_date"];
+                                    teacherData["department"] = reader["department"];
+                                    teacherData["specialization"] = reader["specialization"];
+                                    teacherData["status"] = reader["status"];
+                                    teacherData["role_id"] = reader["role_id"];
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Teacher not found.");
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    AddingTeach updateForm = new AddingTeach(teacherData);
+                    updateForm.ShowDialog();
+
+                    LoadTeacherData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error loading teacher data: " + ex.Message);
+                }
+            }
+            else
+            {
+                MessageBox.Show("Please select a teacher to update.");
+            }
+        }
     }
 }
 

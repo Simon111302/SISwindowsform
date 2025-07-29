@@ -42,6 +42,7 @@
             this.button3 = new System.Windows.Forms.Button();
             this.DASHBOARD = new System.Windows.Forms.Button();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.button12 = new System.Windows.Forms.Button();
             this.button11 = new System.Windows.Forms.Button();
             this.button10 = new System.Windows.Forms.Button();
             this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
@@ -171,6 +172,7 @@
             // 
             // panel2
             // 
+            this.panel2.Controls.Add(this.button12);
             this.panel2.Controls.Add(this.button11);
             this.panel2.Controls.Add(this.button10);
             this.panel2.Controls.Add(this.chart1);
@@ -186,6 +188,16 @@
             this.panel2.Size = new System.Drawing.Size(1036, 638);
             this.panel2.TabIndex = 2;
             this.panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.panel2_Paint);
+            // 
+            // button12
+            // 
+            this.button12.Location = new System.Drawing.Point(499, 546);
+            this.button12.Name = "button12";
+            this.button12.Size = new System.Drawing.Size(100, 28);
+            this.button12.TabIndex = 8;
+            this.button12.Text = "UPDATE";
+            this.button12.UseVisualStyleBackColor = true;
+            this.button12.Click += new System.EventHandler(this.button12_Click);
             // 
             // button11
             // 
@@ -318,5 +330,6 @@
         private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
         private System.Windows.Forms.Button button10;
         private System.Windows.Forms.Button button11;
+        private System.Windows.Forms.Button button12;
     }
 }
