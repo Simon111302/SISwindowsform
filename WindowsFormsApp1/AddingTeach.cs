@@ -19,6 +19,10 @@ namespace WindowsFormsApp1
         private bool isUpdateMode = true;
         public AddingTeach()
         {
+            InitializeComponent();
+            button15.Visible = true;
+            button2.Visible = false;
+
         }
 
         public AddingTeach(Dictionary<string, object> teacherData)
@@ -42,7 +46,7 @@ namespace WindowsFormsApp1
                     editingTeacherId = Convert.ToInt32(teacherData["teacher_id"]);
 
                     // Hide Add button (button1), Show Update button (button2)
-                    button1.Visible = false;
+                    button15.Visible = false;
                     button2.Visible = true;
 
                     // Optional: update form title or show a message
@@ -52,7 +56,7 @@ namespace WindowsFormsApp1
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void Button15_Click(object sender, EventArgs e)
         {
             string connectionString = "Server=laptop-k7kacstt;Database=master;Integrated Security=True;";
 
@@ -186,7 +190,6 @@ VALUES (@FirstName, @LastName, @Email, @Phone, @HireDate, @Department, @Speciali
             {
                 MessageBox.Show("Error: " + ex.Message);
             }
-
         }
     }
 }

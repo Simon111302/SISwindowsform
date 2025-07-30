@@ -17,7 +17,7 @@ namespace WindowsFormsApp1
     {
         private int studentId = -1;
         private bool isUpdateMode = false;
-        private int? editingStudentId = null;
+        public int editingStudentId = -1;
         public Adding()
         {
             InitializeComponent();
@@ -139,14 +139,14 @@ namespace WindowsFormsApp1
                 phone = @Phone,
                 status = @Status,
                 address = @Address,
-                birthday = @Birthday,
+                date_of_birth = @Birthday,
                 enrollment_date = @EnrollmentDate
             WHERE student_id = @Id";
             }
             else
             {
                 query = @"
-            INSERT INTO Student (first_name, last_name, gender, email, phone, status, address, birthday, enrollment_date)
+            INSERT INTO Student (first_name, last_name, gender, email, phone, status, address, date_of_birth, enrollment_date)
             VALUES (@FirstName, @LastName, @Gender, @Email, @Phone, @Status, @Address, @Birthday, @EnrollmentDate)";
             }
 
